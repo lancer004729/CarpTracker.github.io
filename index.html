@@ -433,11 +433,20 @@
        STORAGE LAYER (Firestore with Automatic IndexedDB Fallback)
     ========================================================================= */
     const DB_NAME = 'CarpID_Manual_DB';
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
     let idb = null;
     let fbDb = null;
-    let fbUser = null;
-    let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
+let fbUser = null;
+const __firebase_config = JSON.stringify({
+  apiKey: "AIzaSyBSRYOvBVnFMnsCROyQAqJQOpKQG8pdeOc",
+  authDomain: "carpid-sync.firebaseapp.com",
+  projectId: "carpid-sync",
+  storageBucket: "carpid-sync.firebasestorage.app",
+  messagingSenderId: "240767034946",
+  appId: "1:240767034946:web:59af10b5f936f510122fdb"
+});
+const SHARED_VAULT_ID = 'my-carpid-vault';
+let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
     let storageMode = 'indexeddb';
 
     function updateStorageBadge(overrideText = null) {
@@ -514,7 +523,7 @@
               const cred = await signInAnonymously(auth);
               fbUser = cred.user;
             }
-            const testCol = collection(fbDb, 'artifacts', appId, 'users', fbUser.uid, 'fish');
+            const testCol = collection(fbDb, 'artifacts', appId, 'users', SHARED_VAULT_ID, 'fish');
             await getDocs(testCol);
             storageMode = 'firestore';
           }
@@ -526,27 +535,27 @@
       },
       async getAll(colName) {
         if (storageMode === 'firestore' && fbUser) {
-          const snap = await getDocs(collection(fbDb, 'artifacts', appId, 'users', fbUser.uid, colName));
+          const snap = await getDocs(collection(fbDb, 'artifacts', appId, 'users', SHARED_VAULT_ID, colName));
           return snap.docs.map(d => d.data());
         }
         return idbGetAll(colName);
       },
       async get(colName, id) {
         if (storageMode === 'firestore' && fbUser) {
-          const snap = await getDoc(doc(fbDb, 'artifacts', appId, 'users', fbUser.uid, colName, id));
+          const snap = await getDoc(doc(fbDb, 'artifacts', appId, 'users', SHARED_VAULT_ID, colName, id));
           return snap.exists() ? snap.data() : null;
         }
         return idbGet(colName, id);
       },
       async put(colName, item) {
         if (storageMode === 'firestore' && fbUser) {
-          await setDoc(doc(fbDb, 'artifacts', appId, 'users', fbUser.uid, colName, item.id), item);
+          await setDoc(doc(fbDb, 'artifacts', appId, 'users', SHARED_VAULT_ID, colName, item.id), item);
         }
         await idbPut(colName, item);
       },
       async remove(colName, id) {
         if (storageMode === 'firestore' && fbUser) {
-          await deleteDoc(doc(fbDb, 'artifacts', appId, 'users', fbUser.uid, colName, id));
+          await deleteDoc(doc(fbDb, 'artifacts', appId, 'users', SHARED_VAULT_ID, colName, id));
         }
         await idbDelete(colName, id);
       }
