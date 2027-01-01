@@ -348,14 +348,6 @@
       return `${(bytes / 1024).toFixed(1)} KB`;
     }
 
-    function estimateJsonSize(obj) {
-      try {
-        return new Blob([JSON.stringify(obj)]).size;
-      } catch {
-        return 0;
-      }
-    }
-
     function formatDateTime(iso) {
       if (!iso) return 'Unknown Date';
       const d = new Date(iso);
@@ -436,17 +428,17 @@
     const DB_VERSION = 2;
     let idb = null;
     let fbDb = null;
-let fbUser = null;
-const __firebase_config = JSON.stringify({
-  apiKey: "AIzaSyBSRYOvBVnFMnsCROyQAqJQOpKQG8pdeOc",
-  authDomain: "carpid-sync.firebaseapp.com",
-  projectId: "carpid-sync",
-  storageBucket: "carpid-sync.firebasestorage.app",
-  messagingSenderId: "240767034946",
-  appId: "1:240767034946:web:59af10b5f936f510122fdb"
-});
-const SHARED_VAULT_ID = 'my-carpid-vault';
-let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
+    let fbUser = null;
+    const __firebase_config = JSON.stringify({
+      apiKey: "AIzaSyBSRYOvBVnFMnsCROyQAqJQOpKQG8pdeOc",
+      authDomain: "carpid-sync.firebaseapp.com",
+      projectId: "carpid-sync",
+      storageBucket: "carpid-sync.firebasestorage.app",
+      messagingSenderId: "240767034946",
+      appId: "1:240767034946:web:59af10b5f936f510122fdb"
+    });
+    const SHARED_VAULT_ID = 'my-carpid-vault';
+    const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'carpid-default';
     let storageMode = 'indexeddb';
 
     function updateStorageBadge(overrideText = null) {
@@ -516,8 +508,8 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             const app = initializeApp(firebaseConfig);
             const auth = getAuth(app);
             fbDb = getFirestore(app);
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-              const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+              const cred = await signInWithCustomToken(auth, window.__initial_auth_token);
               fbUser = cred.user;
             } else {
               const cred = await signInAnonymously(auth);
@@ -586,16 +578,14 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
         sort: 'recent',
         layout: 'cards'
       },
-      // All Unique Fish Chart controls
       allChart: {
-        status: 'All', // 'All' | 'Living' | 'Deceased' | 'Over30'
-        unit: 'lboz',  // 'lboz' | 'kg'
+        status: 'All',
+        unit: 'lboz',
         instance: null
       },
       profileChartUnit: 'lboz',
-      profileChartMode: 'single', // 'single' | 'compare-all'
+      profileChartMode: 'single',
       weightChart: null,
-      // Export options & photo diagnostics
       exportOpts: {
         includeRecords: true,
         includePhotos: true,
@@ -634,6 +624,9 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
         fromWizard: false,
         capAId: '',
         capBId: '',
+        filterType: 'All',
+        search: '',
+        assignTarget: 'B',
         flank: 'left',
         mode: 'side-by-side',
         syncSideBySide: false,
@@ -808,7 +801,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
         return true;
       });
 
-      // Collect all unique sorted capture timestamps across filtered fish
       const dateSet = new Set();
       fishList.forEach(f => {
         (f.stats?.capsAsc || []).forEach(c => {
@@ -1403,7 +1395,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             </div>
           </div>
 
-          <!-- Top 4 KPI Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white dark:bg-forest-900 rounded-2xl p-4 border border-moss-100 dark:border-forest-700 shadow-sm">
               <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Unique Carp</p>
@@ -1448,7 +1439,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
               </div>
             </div>
           ` : `
-            <!-- NEW: All Unique Fish Weight Progression Chart -->
             <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-5 shadow-sm space-y-4">
               <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div>
@@ -1480,7 +1470,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
               <div class="h-72 relative"><canvas id="all-fish-weight-chart"></canvas></div>
             </div>
 
-            <!-- Search, Filter Chips & Sort Toolbar -->
             <div class="bg-white dark:bg-forest-900 rounded-2xl p-4 border border-moss-100 dark:border-forest-700 shadow-sm space-y-3">
               <div class="flex flex-wrap gap-2.5 items-center">
                 <div class="relative flex-1 min-w-[200px]">
@@ -1513,7 +1502,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
               </div>
             </div>
 
-            <!-- Unique Fish Catalog (Cards or Table) -->
             ${state.filters.layout === 'cards' ? `
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 ${filtered.map(f => {
@@ -1614,7 +1602,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
               </div>
             `}
 
-            <!-- Recent Captures Timeline -->
             <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-5 shadow-sm">
               <h3 class="font-bold text-base mb-3">Recent Captures Timeline</h3>
               <div class="divide-y divide-moss-100 dark:divide-forest-800">
@@ -1681,7 +1668,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
         });
       });
 
-      // All Unique Fish Chart controls
       document.querySelectorAll('[data-allchart-status]').forEach(b => b.addEventListener('click', () => {
         state.allChart.status = b.dataset.allchartStatus;
         render();
@@ -1692,9 +1678,7 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
       document.getElementById('allchart-select-all')?.addEventListener('click', () => {
         const ch = state.allChart.instance;
         if (!ch) return;
-        ch.data.datasets.forEach((ds, i) => {
-          ch.setDatasetVisibility(i, true);
-        });
+        ch.data.datasets.forEach((ds, i) => ch.setDatasetVisibility(i, true));
         ch.update();
       });
       document.getElementById('allchart-deselect-all')?.addEventListener('click', () => {
@@ -1723,21 +1707,14 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             maintainAspectRatio: false,
             interaction: { mode: 'nearest', intersect: false },
             plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { boxWidth: 12, font: { size: 11 } }
-              },
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
               tooltip: {
                 callbacks: {
                   label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? `${ctx.parsed.y} ${isKg ? 'kg' : 'lb'}` : '—'}`
                 }
               }
             },
-            scales: {
-              y: {
-                title: { display: true, text: isKg ? 'kg' : 'lb' }
-              }
-            }
+            scales: { y: { title: { display: true, text: isKg ? 'kg' : 'lb' } } }
           }
         });
       }
@@ -2042,6 +2019,57 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
     }
 
     /* ---------------- VIEW 3: COMPARISON STUDIO ---------------- */
+    function getFilteredCompareCaptures() {
+      const q = (state.compare.search || '').trim().toLowerCase();
+      const typeFilter = state.compare.filterType || 'All';
+      return [...state.captures]
+        .sort((a, b) => new Date(b.dateTimeTaken) - new Date(a.dateTimeTaken))
+        .filter(c => {
+          const f = state.fish.find(x => x.id === c.fishId);
+          if (typeFilter !== 'All' && (f?.type || '') !== typeFilter) return false;
+          if (q) {
+            const hay = `${f?.code || ''} ${f?.name || ''} ${c.venue || ''} ${c.swim || ''} ${f?.type || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+    }
+
+    function scrollFilmstripToCapture(captureId) {
+      if (!captureId) return;
+      const strip = document.getElementById('compare-filmstrip');
+      if (!strip) return;
+      const cards = strip.querySelectorAll('[data-strip-cap]');
+      for (const card of cards) {
+        if (card.dataset.stripCap === captureId) {
+          card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          break;
+        }
+      }
+    }
+
+    function stepCompareCapture(side, delta) {
+      const list = getFilteredCompareCaptures();
+      if (!list.length) return;
+      const currentId = side === 'A' ? state.compare.capAId : state.compare.capBId;
+      const idx = list.findIndex(c => c.id === currentId);
+      const nextIdx = idx === -1 ? (delta >= 0 ? 0 : list.length - 1) : (idx + delta + list.length) % list.length;
+      const nextCap = list[nextIdx];
+      if (side === 'A') {
+        state.compare.capAId = nextCap.id;
+        state.compare.urlA = '';
+        resetCompareView('A');
+      } else {
+        state.compare.capBId = nextCap.id;
+        state.compare.urlB = '';
+        resetCompareView('B');
+      }
+      render();
+      if (side === 'B') {
+        requestAnimationFrame(() => scrollFilmstripToCapture(nextCap.id));
+      }
+    }
+
     function resetCompareView(target = 'both') {
       if (target === 'A' || target === 'both') state.compare.viewA = { x: 0, y: 0, zoom: 1, rotate: 0, flipH: false };
       if (target === 'B' || target === 'both') state.compare.viewB = { x: 0, y: 0, zoom: 1, rotate: 0, flipH: false };
@@ -2104,19 +2132,32 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
     }
 
     function renderCompareStudio() {
-      const capOpts = [...state.captures].sort((a, b) => new Date(b.dateTimeTaken) - new Date(a.dateTimeTaken)).map(c => {
+      const filteredCaps = getFilteredCompareCaptures();
+      const typeCounts = { All: state.captures.length };
+      SCALE_TYPES.forEach(t => { typeCounts[t] = 0; });
+      state.captures.forEach(c => {
         const f = state.fish.find(x => x.id === c.fishId);
-        return { id: c.id, label: `${f?.code || '?'} ${f?.name || 'Unnamed'} • ${formatDateShort(c.dateTimeTaken)} • ${formatWeight(c.weightOz)}` };
+        if (f?.type && typeCounts[f.type] !== undefined) typeCounts[f.type]++;
       });
-      const vpH = state.compare.maximized ? 'h-[62vh] min-h-[420px]' : 'h-[430px] sm:h-[490px]';
+
+      const capOpts = filteredCaps.map(c => {
+        const f = state.fish.find(x => x.id === c.fishId);
+        return {
+          id: c.id,
+          label: `${f?.code || '?'} ${f?.name || 'Unnamed'} (${f?.type || '?'}) • ${formatDateShort(c.dateTimeTaken)} • ${formatWeight(c.weightOz)}`
+        };
+      });
+
+      const vpH = state.compare.maximized ? 'h-[62vh] min-h-[420px]' : 'h-[400px] sm:h-[460px]';
       const grid = state.compare.showGrid ? `<div class="alignment-grid"><div class="alignment-crosshair-h"></div><div class="alignment-crosshair-v"></div><div class="alignment-center-dot"></div></div>` : '';
+      const assignTarget = state.compare.fromWizard ? 'B' : state.compare.assignTarget;
 
       return `
         <div class="space-y-4 ${state.compare.maximized ? 'studio-maximized' : ''}">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Comparison Studio</h2>
-              <p class="text-xs text-slate-500">Drag to pan · Scroll to zoom (0.5×–8×) · Pinch on touch · Double-click 2.5×</p>
+              <p class="text-xs text-slate-500">Drag to pan · Scroll/Pinch zoom (0.5×–8×) · Double-click 2.5× · ←/→ keys scroll Photo B captures · Esc exits Maximize</p>
             </div>
             <div class="flex flex-wrap gap-2">
               ${state.compare.fromWizard ? `<button id="cmp-back-wiz" class="px-3 py-1.5 rounded-xl bg-moss-100 dark:bg-forest-800 text-xs font-semibold">← Wizard</button><button id="cmp-confirm-wiz" class="px-3 py-1.5 rounded-xl bg-reed-600 text-white text-xs font-bold">Confirm Match</button>` : ''}
@@ -2124,14 +2165,109 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             </div>
           </div>
 
-          <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-3 grid grid-cols-1 md:grid-cols-5 gap-2 items-center">
-            ${state.compare.fromWizard
-              ? `<div class="md:col-span-2 px-3 py-2 rounded-xl bg-reed-600/10 text-reed-700 dark:text-emerald-300 text-xs font-bold text-center">Photo A: New Capture</div>`
-              : `<select id="cmp-cap-a" class="md:col-span-2 px-3 py-2 rounded-xl border border-moss-100 dark:border-forest-700 bg-moss-50 dark:bg-forest-950 text-xs"><option value="">Photo A...</option>${capOpts.map(o => `<option value="${o.id}" ${state.compare.capAId === o.id ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select>`}
-            <select id="cmp-cap-b" class="md:col-span-2 px-3 py-2 rounded-xl border border-moss-100 dark:border-forest-700 bg-moss-50 dark:bg-forest-950 text-xs"><option value="">Photo B...</option>${capOpts.map(o => `<option value="${o.id}" ${state.compare.capBId === o.id ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select>
-            <div class="flex gap-1.5">
-              <select id="cmp-flank" class="flex-1 px-2 py-2 rounded-xl border border-moss-100 dark:border-forest-700 bg-moss-50 dark:bg-forest-950 text-xs"><option value="left" ${state.compare.flank === 'left' ? 'selected' : ''}>Left</option><option value="right" ${state.compare.flank === 'right' ? 'selected' : ''}>Right</option></select>
-              ${!state.compare.fromWizard ? `<button id="cmp-swap" class="px-2.5 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 text-xs font-bold">↔</button>` : ''}
+          <!-- Filter & Search Bar + Dropdowns with Prev/Next Stepping -->
+          <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-3 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${['All', ...SCALE_TYPES].map(t => {
+                  const active = state.compare.filterType === t;
+                  return `<button data-cmp-type="${t}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${active ? 'bg-reed-600 text-white shadow-sm' : 'bg-moss-50 dark:bg-forest-800 text-slate-600 dark:text-slate-300 hover:bg-moss-100'}">${t} <span class="opacity-75 font-mono">(${typeCounts[t] || 0})</span></button>`;
+                }).join('')}
+              </div>
+              <div class="flex items-center gap-1.5 flex-1 min-w-[190px] max-w-xs">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="cmp-search" type="text" value="${escapeHtml(state.compare.search)}" placeholder="Search ID, name, venue..." class="w-full pl-8 pr-2.5 py-1.5 rounded-xl border border-moss-100 dark:border-forest-700 bg-moss-50 dark:bg-forest-950 text-xs focus:outline-none focus:ring-2 focus:ring-reed-500">
+                </div>
+                ${(state.compare.filterType !== 'All' || state.compare.search) ? `<button id="cmp-clear-filters" class="px-2.5 py-1.5 rounded-xl bg-moss-100 dark:bg-forest-800 text-[11px] font-semibold hover:bg-moss-200">Clear</button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-11 gap-2 items-center">
+              ${state.compare.fromWizard
+                ? `<div class="md:col-span-4 px-3 py-2 rounded-xl bg-reed-600/10 text-reed-700 dark:text-emerald-300 text-xs font-bold text-center">Photo A: New Capture</div>`
+                : `<div class="md:col-span-4 flex items-center gap-1">
+                     <button id="cmp-prev-a" class="px-2 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 hover:bg-moss-100 text-xs font-bold" title="Previous Photo A">‹</button>
+                     <select id="cmp-cap-a" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-moss-50 dark:bg-forest-950 text-xs">
+                       <option value="">Photo A (${capOpts.length})...</option>
+                       ${capOpts.map(o => `<option value="${o.id}" ${state.compare.capAId === o.id ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+                     </select>
+                     <button id="cmp-next-a" class="px-2 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 hover:bg-moss-100 text-xs font-bold" title="Next Photo A">›</button>
+                   </div>`}
+
+              <div class="md:col-span-4 flex items-center gap-1">
+                <button id="cmp-prev-b" class="px-2 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 hover:bg-moss-100 text-xs font-bold" title="Previous Photo B (Left Arrow)">‹</button>
+                <select id="cmp-cap-b" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-sky-300 dark:border-sky-700 bg-moss-50 dark:bg-forest-950 text-xs">
+                  <option value="">Photo B (${capOpts.length})...</option>
+                  ${capOpts.map(o => `<option value="${o.id}" ${state.compare.capBId === o.id ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+                </select>
+                <button id="cmp-next-b" class="px-2 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 hover:bg-moss-100 text-xs font-bold" title="Next Photo B (Right Arrow)">›</button>
+              </div>
+
+              <div class="md:col-span-3 flex gap-1.5">
+                <select id="cmp-flank" class="flex-1 px-2 py-2 rounded-xl border border-moss-100 dark:border-forest-700 bg-moss-50 dark:bg-forest-950 text-xs">
+                  <option value="left" ${state.compare.flank === 'left' ? 'selected' : ''}>Left Flank</option>
+                  <option value="right" ${state.compare.flank === 'right' ? 'selected' : ''}>Right Flank</option>
+                </select>
+                ${!state.compare.fromWizard ? `<button id="cmp-swap" class="px-2.5 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 hover:bg-moss-100 text-xs font-bold" title="Swap A & B">↔</button>` : ''}
+              </div>
+            </div>
+
+            <!-- Scrollable Capture Browser Filmstrip -->
+            <div class="space-y-1.5 pt-1 border-t border-moss-100 dark:border-forest-800">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="font-semibold text-slate-500">Scrollable Captures (${filteredCaps.length})</span>
+                ${!state.compare.fromWizard ? `
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-slate-400">Click assigns to:</span>
+                    <button data-assign-target="A" class="px-2 py-0.5 rounded-md font-bold ${assignTarget === 'A' ? 'bg-emerald-600 text-white' : 'bg-moss-100 dark:bg-forest-800 text-slate-500'}">Photo A</button>
+                    <button data-assign-target="B" class="px-2 py-0.5 rounded-md font-bold ${assignTarget === 'B' ? 'bg-sky-600 text-white' : 'bg-moss-100 dark:bg-forest-800 text-slate-500'}">Photo B</button>
+                  </div>
+                ` : `<span class="text-sky-600 dark:text-sky-400 font-semibold">Click any capture to load into Photo B</span>`}
+              </div>
+
+              ${filteredCaps.length === 0 ? `
+                <div class="py-4 text-center text-xs text-slate-400 bg-moss-50/50 dark:bg-forest-950/40 rounded-xl">No captures match the current filter.</div>
+              ` : `
+                <div id="compare-filmstrip" class="flex gap-2.5 overflow-x-auto pb-2 snap-x">
+                  ${filteredCaps.map(c => {
+                    const f = state.fish.find(x => x.id === c.fishId);
+                    const thumb = (state.compare.flank === 'left' ? c.leftThumb : c.rightThumb) || c.leftThumb || c.rightThumb || '';
+                    const isA = !state.compare.fromWizard && state.compare.capAId === c.id;
+                    const isB = state.compare.capBId === c.id;
+                    let borderCls = 'border-moss-200 dark:border-forest-700 hover:border-reed-500';
+                    if (isA && isB) borderCls = 'border-amber-500 ring-2 ring-amber-400/50';
+                    else if (isA) borderCls = 'border-emerald-500 ring-2 ring-emerald-400/50';
+                    else if (isB) borderCls = 'border-sky-500 ring-2 ring-sky-400/50';
+
+                    return `
+                      <div data-strip-cap="${escapeHtml(c.id)}" class="shrink-0 w-36 sm:w-40 rounded-xl border-2 ${borderCls} bg-moss-50/60 dark:bg-forest-950/70 overflow-hidden cursor-pointer snap-center transition-all flex flex-col">
+                        <div class="relative aspect-[16/10] bg-forest-950 overflow-hidden">
+                          ${thumb ? `<img src="${thumb}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-500">No Photo</div>`}
+                          <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[9px] font-semibold">${escapeHtml(f?.type || '?')}</span>
+                          <div class="absolute top-1 right-1 flex gap-0.5">
+                            ${isA ? `<span class="px-1 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-mono font-bold">A</span>` : ''}
+                            ${isB ? `<span class="px-1 py-0.5 rounded bg-sky-600 text-white text-[9px] font-mono font-bold">B</span>` : ''}
+                          </div>
+                        </div>
+                        <div class="p-2 text-[10px] space-y-0.5 flex-1 flex flex-col justify-between">
+                          <div>
+                            <p class="font-mono font-bold text-reed-600 dark:text-emerald-400 truncate">${escapeHtml(f?.code || '?')}</p>
+                            <p class="font-bold truncate">${escapeHtml(f?.name || 'Unnamed')}</p>
+                            <p class="text-slate-500 font-mono truncate">${formatDateShort(c.dateTimeTaken)} · ${formatWeight(c.weightOz)}</p>
+                          </div>
+                          ${!state.compare.fromWizard ? `
+                            <div class="flex gap-1 pt-1.5">
+                              <button data-set-a="${escapeHtml(c.id)}" class="flex-1 py-0.5 rounded bg-emerald-600/15 hover:bg-emerald-600 hover:text-white text-emerald-700 dark:text-emerald-300 font-bold transition-colors">Set A</button>
+                              <button data-set-b="${escapeHtml(c.id)}" class="flex-1 py-0.5 rounded bg-sky-600/15 hover:bg-sky-600 hover:text-white text-sky-700 dark:text-sky-300 font-bold transition-colors">Set B</button>
+                            </div>
+                          ` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
             </div>
           </div>
 
@@ -2243,7 +2379,10 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
           const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
           if (lastDist !== null && dist > 10) {
             const rect = vpEl.getBoundingClientRect();
-            getTargets().forEach(t => zoomAroundPoint(t === 'A' ? state.compare.viewA : state.compare.viewB, (t === 'A' ? state.compare.viewA : state.compare.viewB).zoom * (dist / lastDist), (pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2, rect));
+            getTargets().forEach(t => {
+              const v = t === 'A' ? state.compare.viewA : state.compare.viewB;
+              zoomAroundPoint(v, v.zoom * (dist / lastDist), (pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2, rect);
+            });
             applyStudioTransformsToDOM();
           }
           lastDist = dist;
@@ -2255,13 +2394,17 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
         e.preventDefault();
         const rect = vpEl.getBoundingClientRect();
         const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-        getTargets().forEach(t => zoomAroundPoint(t === 'A' ? state.compare.viewA : state.compare.viewB, (t === 'A' ? state.compare.viewA : state.compare.viewB).zoom * factor, e.clientX, e.clientY, rect));
+        getTargets().forEach(t => {
+          const v = t === 'A' ? state.compare.viewA : state.compare.viewB;
+          zoomAroundPoint(v, v.zoom * factor, e.clientX, e.clientY, rect);
+        });
         applyStudioTransformsToDOM();
       }, { passive: false });
     }
 
     function bindCompareStudioEvents() {
-      applyStudioTransformsToDOM(); hydrateComparePhotos();
+      applyStudioTransformsToDOM();
+      hydrateComparePhotos();
       attachPanZoom(document.getElementById('vp-a'), 'A');
       attachPanZoom(document.getElementById('vp-b'), 'B');
       attachPanZoom(document.getElementById('vp-overlay'), 'OVERLAY');
@@ -2273,8 +2416,84 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
         state.compare.fromWizard = false; setView('new-capture');
       });
       document.getElementById('cmp-maximize')?.addEventListener('click', () => { state.compare.maximized = !state.compare.maximized; render(); });
+
+      // Scale Type filter chips
+      document.querySelectorAll('[data-cmp-type]').forEach(b => b.addEventListener('click', () => {
+        state.compare.filterType = b.dataset.cmpType;
+        render();
+      }));
+
+      // Search input
+      const cmpSearch = document.getElementById('cmp-search');
+      if (cmpSearch) {
+        cmpSearch.addEventListener('input', e => {
+          state.compare.search = e.target.value;
+          render();
+          const el = document.getElementById('cmp-search');
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        });
+      }
+
+      document.getElementById('cmp-clear-filters')?.addEventListener('click', () => {
+        state.compare.filterType = 'All';
+        state.compare.search = '';
+        render();
+      });
+
+      // Prev / Next stepping buttons
+      document.getElementById('cmp-prev-a')?.addEventListener('click', () => stepCompareCapture('A', -1));
+      document.getElementById('cmp-next-a')?.addEventListener('click', () => stepCompareCapture('A', 1));
+      document.getElementById('cmp-prev-b')?.addEventListener('click', () => stepCompareCapture('B', -1));
+      document.getElementById('cmp-next-b')?.addEventListener('click', () => stepCompareCapture('B', 1));
+
+      // Assign target toggle
+      document.querySelectorAll('[data-assign-target]').forEach(b => b.addEventListener('click', () => {
+        state.compare.assignTarget = b.dataset.assignTarget;
+        render();
+      }));
+
+      // Filmstrip quick Set A / Set B buttons
+      document.querySelectorAll('[data-set-a]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        state.compare.capAId = b.dataset.setA;
+        state.compare.urlA = '';
+        resetCompareView('A');
+        render();
+      }));
+      document.querySelectorAll('[data-set-b]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        state.compare.capBId = b.dataset.setB;
+        state.compare.urlB = '';
+        resetCompareView('B');
+        render();
+        requestAnimationFrame(() => scrollFilmstripToCapture(b.dataset.setB));
+      }));
+
+      // Filmstrip card click
+      document.querySelectorAll('[data-strip-cap]').forEach(card => card.addEventListener('click', () => {
+        const id = card.dataset.stripCap;
+        const target = state.compare.fromWizard ? 'B' : state.compare.assignTarget;
+        if (target === 'A') {
+          state.compare.capAId = id;
+          state.compare.urlA = '';
+          resetCompareView('A');
+        } else {
+          state.compare.capBId = id;
+          state.compare.urlB = '';
+          resetCompareView('B');
+        }
+        render();
+        if (target === 'B') requestAnimationFrame(() => scrollFilmstripToCapture(id));
+      }));
+
       document.getElementById('cmp-cap-a')?.addEventListener('change', e => { state.compare.capAId = e.target.value; state.compare.urlA = ''; resetCompareView('A'); render(); });
-      document.getElementById('cmp-cap-b')?.addEventListener('change', e => { state.compare.capBId = e.target.value; state.compare.urlB = ''; resetCompareView('B'); render(); });
+      document.getElementById('cmp-cap-b')?.addEventListener('change', e => {
+        state.compare.capBId = e.target.value;
+        state.compare.urlB = '';
+        resetCompareView('B');
+        render();
+        requestAnimationFrame(() => scrollFilmstripToCapture(e.target.value));
+      });
       document.getElementById('cmp-flank')?.addEventListener('change', e => { state.compare.flank = e.target.value; state.compare.urlA = ''; state.compare.urlB = ''; resetCompareView('both'); render(); });
       document.getElementById('cmp-swap')?.addEventListener('click', () => { [state.compare.capAId, state.compare.capBId] = [state.compare.capBId, state.compare.capAId]; [state.compare.urlA, state.compare.urlB] = [state.compare.urlB, state.compare.urlA]; render(); });
       document.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => { state.compare.mode = b.dataset.cm; render(); }));
@@ -2308,14 +2527,37 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
     }
 
     window.addEventListener('keydown', e => {
-      if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
       if (state.view === 'compare') {
-        if (e.key === 'Escape' && state.compare.maximized) { state.compare.maximized = false; render(); return; }
-        const s = e.shiftKey ? 20 : 2;
-        if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeTarget(-s, 0); }
-        if (e.key === 'ArrowRight') { e.preventDefault(); nudgeTarget(s, 0); }
-        if (e.key === 'ArrowUp') { e.preventDefault(); nudgeTarget(0, -s); }
-        if (e.key === 'ArrowDown') { e.preventDefault(); nudgeTarget(0, s); }
+        if (e.key === 'Escape' && state.compare.maximized) {
+          state.compare.maximized = false;
+          render();
+          return;
+        }
+        // Shift + Arrow keys keep fine-grain panning
+        if (e.shiftKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+          e.preventDefault();
+          const s = 20;
+          if (e.key === 'ArrowLeft') nudgeTarget(-s, 0);
+          if (e.key === 'ArrowRight') nudgeTarget(s, 0);
+          if (e.key === 'ArrowUp') nudgeTarget(0, -s);
+          if (e.key === 'ArrowDown') nudgeTarget(0, s);
+          return;
+        }
+        // Left / Right arrow keys cycle Photo B through filtered captures
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepCompareCapture('B', -1);
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepCompareCapture('B', 1);
+          return;
+        }
+        // Up / Down continue to nudge pan
+        if (e.key === 'ArrowUp') { e.preventDefault(); nudgeTarget(0, -2); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); nudgeTarget(0, 2); }
       }
     });
 
@@ -2387,7 +2629,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             </div>
           </div>
 
-          <!-- Weight Progression with "This Fish" vs "Compare All Unique Fish" toggle -->
           <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 class="font-bold text-base">Weight Progression</h3>
@@ -2447,7 +2688,8 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
       document.getElementById('prof-log-cap')?.addEventListener('click', () => {
         const go = () => { state.wizard.matchedFishId = f.id; state.wizard.fishName = f.name || ''; state.wizard.scaleType = f.type || 'Mirror'; state.wizard.step = 1; setView('new-capture'); };
         if (s.isDeceased) {
-          showModal(`<div class="p-6 space-y-4"><h3 class="font-bold text-lg text-amber-600">Fish is Marked Deceased</h3><p class="text-sm">Restore <strong>${escapeHtml(f.code)}</strong> to Living to log a new live capture?</p><div class="flex justify-end gap-2"><button onclick="document.getElementById('modal-root').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 text-xs font-semibold">Cancel</button><button id="p-rest-go" class="px-4 py-2 rounded-xl bg-reed-600 text-white text-xs font-bold">Restore &amp; Log</button></div></div>`);
+          showModal(`<div class="p-6 space-y-4"><h3 class="font-bold text-lg text-amber-600">Fish is Marked Deceased</h3><p class="text-sm">Restore <strong>${escapeHtml(f.code)}</strong> to Living to log a new live capture?</p><div class="flex justify-end gap-2"><button id="p-rest-cancel" class="px-4 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 text-xs font-semibold">Cancel</button><button id="p-rest-go" class="px-4 py-2 rounded-xl bg-reed-600 text-white text-xs font-bold">Restore &amp; Log</button></div></div>`);
+          document.getElementById('p-rest-cancel').addEventListener('click', closeModal);
           document.getElementById('p-rest-go').addEventListener('click', async () => { f.status = 'living'; f.deceased = null; await Storage.put('fish', f); closeModal(); go(); });
         } else go();
       });
@@ -2460,7 +2702,8 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
       }));
       document.getElementById('prof-edit')?.addEventListener('click', () => {
         if (!requireAdmin()) return;
-        showModal(`<div class="p-6 space-y-4"><h3 class="font-bold text-lg">Edit ${escapeHtml(f.code)}</h3><input id="ef-name" value="${escapeHtml(f.name || '')}" class="w-full px-3 py-2 rounded-xl border bg-moss-50 dark:bg-forest-950 text-sm"><select id="ef-type" class="w-full px-3 py-2 rounded-xl border bg-moss-50 dark:bg-forest-950 text-sm">${SCALE_TYPES.map(t => `<option value="${t}" ${f.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select><textarea id="ef-notes" rows="2" class="w-full px-3 py-2 rounded-xl border bg-moss-50 dark:bg-forest-950 text-sm">${escapeHtml(f.notes || '')}</textarea><div class="flex justify-end gap-2"><button onclick="document.getElementById('modal-root').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-moss-50 text-xs font-semibold">Cancel</button><button id="ef-save" class="px-4 py-2 rounded-xl bg-reed-600 text-white text-xs font-semibold">Save</button></div></div>`);
+        showModal(`<div class="p-6 space-y-4"><h3 class="font-bold text-lg">Edit ${escapeHtml(f.code)}</h3><input id="ef-name" value="${escapeHtml(f.name || '')}" class="w-full px-3 py-2 rounded-xl border bg-moss-50 dark:bg-forest-950 text-sm"><select id="ef-type" class="w-full px-3 py-2 rounded-xl border bg-moss-50 dark:bg-forest-950 text-sm">${SCALE_TYPES.map(t => `<option value="${t}" ${f.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select><textarea id="ef-notes" rows="2" class="w-full px-3 py-2 rounded-xl border bg-moss-50 dark:bg-forest-950 text-sm">${escapeHtml(f.notes || '')}</textarea><div class="flex justify-end gap-2"><button id="ef-cancel" class="px-4 py-2 rounded-xl bg-moss-50 text-xs font-semibold">Cancel</button><button id="ef-save" class="px-4 py-2 rounded-xl bg-reed-600 text-white text-xs font-semibold">Save</button></div></div>`);
+        document.getElementById('ef-cancel').addEventListener('click', closeModal);
         document.getElementById('ef-save').addEventListener('click', async () => {
           f.name = document.getElementById('ef-name').value.trim(); f.type = document.getElementById('ef-type').value; f.notes = document.getElementById('ef-notes').value.trim();
           await Storage.put('fish', f); closeModal(); render(); showToast('Fish updated.', 'success');
@@ -2468,7 +2711,8 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
       });
       document.getElementById('prof-del')?.addEventListener('click', () => {
         if (!requireAdmin()) return;
-        showModal(`<div class="p-6 space-y-4"><h3 class="font-bold text-lg">Delete ${escapeHtml(f.code)}?</h3><p class="text-sm text-slate-500">Removes this fish and all captures permanently.</p><div class="flex justify-end gap-2"><button onclick="document.getElementById('modal-root').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-moss-50 text-xs font-semibold">Cancel</button><button id="df-yes" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Delete</button></div></div>`);
+        showModal(`<div class="p-6 space-y-4"><h3 class="font-bold text-lg">Delete ${escapeHtml(f.code)}?</h3><p class="text-sm text-slate-500">Removes this fish and all captures permanently.</p><div class="flex justify-end gap-2"><button id="df-cancel" class="px-4 py-2 rounded-xl bg-moss-50 text-xs font-semibold">Cancel</button><button id="df-yes" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Delete</button></div></div>`);
+        document.getElementById('df-cancel').addEventListener('click', closeModal);
         document.getElementById('df-yes').addEventListener('click', async () => {
           for (const c of s.capsAsc) await Storage.remove('captures', c.id);
           await Storage.remove('fish', f.id); await loadAllData(); closeModal(); setView('dashboard'); showToast('Fish deleted.', 'info');
@@ -2534,7 +2778,7 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
       }
     }
 
-    /* ---------------- VIEW 5: SETTINGS & DATA (WITH ENHANCED BACKUP/IMPORT & DIAGNOSTICS) ---------------- */
+    /* ---------------- VIEW 5: SETTINGS & DATA ---------------- */
     function renderSettings() {
       const diag = state.photoDiagnostics;
       return `
@@ -2544,7 +2788,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             <p class="text-sm text-slate-500">Defaults, selective JSON backups, controlled photo imports, and storage diagnostics.</p>
           </div>
 
-          <!-- Defaults -->
           <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-5 shadow-sm space-y-4">
             <h3 class="font-bold text-base">Defaults</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2556,7 +2799,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             <button id="btn-save-settings" class="px-4 py-2 rounded-xl bg-reed-600 text-white text-sm font-semibold">Save Settings</button>
           </div>
 
-          <!-- Photo Storage Diagnostics & Maintenance -->
           <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-base flex items-center gap-2">
@@ -2587,7 +2829,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             </div>
           </div>
 
-          <!-- Selective JSON Backup & Export -->
           <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-5 shadow-sm space-y-4">
             <h3 class="font-bold text-base">Selective JSON Backup &amp; Export</h3>
             <div class="space-y-2.5 text-sm">
@@ -2619,7 +2860,6 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
             </div>
           </div>
 
-          <!-- Danger / Demo -->
           <div class="bg-white dark:bg-forest-900 rounded-2xl border border-moss-100 dark:border-forest-700 p-5 shadow-sm flex flex-wrap gap-2">
             <button id="btn-set-demo" class="px-3.5 py-2 rounded-xl border border-reed-600 text-reed-600 text-xs font-semibold">Load Sample Carp (4 Fish)</button>
             <button id="btn-clear-all" class="px-3.5 py-2 rounded-xl border border-rose-500 text-rose-600 text-xs font-semibold">Clear All Data</button>
@@ -2695,7 +2935,7 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
           const s = f.stats || getFishStats(f);
           return [f.code, f.name || '', f.status || 'living', formatLbOz(s.lastWeightOz), formatLbOz(s.heaviestWeightOz), s.isOver30 ? 'YES' : 'NO', f.deceased?.date || '', f.deceased?.cause || '', f.deceased?.recoveryWeightOz ? formatLbOz(f.deceased.recoveryWeightOz) : '', f.deceased?.notes || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
         });
-        downloadFile(`carpid-fish-summary.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv');
+        downloadFile('carpid-fish-summary.csv', [headers.join(','), ...rows].join('\n'), 'text/csv');
       });
 
       document.getElementById('btn-exp-cap-csv')?.addEventListener('click', () => {
@@ -2704,14 +2944,15 @@ let appId = typeof __app_id !== 'undefined' ? __app_id : 'carpid-default';
           const f = state.fish.find(x => x.id === c.fishId) || {};
           return [f.code || '', f.name || '', c.dateTimeTaken, formatLbOz(c.weightOz), formatKg(c.weightOz), c.venue || '', c.swim || '', c.damageNotes || '', c.notes || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
         });
-        downloadFile(`carpid-captures.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv');
+        downloadFile('carpid-captures.csv', [headers.join(','), ...rows].join('\n'), 'text/csv');
       });
 
       document.getElementById('btn-imp-json')?.addEventListener('click', () => { if (!requireAdmin()) return; document.getElementById('json-import-input').click(); });
       document.getElementById('btn-set-demo')?.addEventListener('click', loadDemoCarp);
       document.getElementById('btn-clear-all')?.addEventListener('click', () => {
         if (!requireAdmin()) return;
-        showModal(`<div class="p-6 space-y-4"><h3 class="font-bold text-lg text-rose-600">Clear ALL Data?</h3><p class="text-sm text-slate-500">This will permanently remove all fish, captures, and photos.</p><div class="flex justify-end gap-2"><button onclick="document.getElementById('modal-root').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 text-xs font-semibold">Cancel</button><button id="clear-yes" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Clear All</button></div></div>`);
+        showModal(`<div class="p-6 space-y-4"><h3 class="font-bold text-lg text-rose-600">Clear ALL Data?</h3><p class="text-sm text-slate-500">This will permanently remove all fish, captures, and photos.</p><div class="flex justify-end gap-2"><button id="clear-cancel" class="px-4 py-2 rounded-xl bg-moss-50 dark:bg-forest-800 text-xs font-semibold">Cancel</button><button id="clear-yes" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Clear All</button></div></div>`);
+        document.getElementById('clear-cancel').addEventListener('click', closeModal);
         document.getElementById('clear-yes').addEventListener('click', async () => {
           const photos = await Storage.getAll('photos');
           for (const f of state.fish) await Storage.remove('fish', f.id);
